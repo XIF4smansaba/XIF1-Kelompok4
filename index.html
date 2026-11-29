@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Jelajah Warisan Madura: The Lost Heritage</title>
+
+  <!-- Tailwind CSS & Three.js r128 -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- CSS Terpisah -->
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- KANVAS UTAMA 3D THREE.JS -->
+  <div id="game-canvas-container"></div>
+
+  <!-- NOTIFIKASI TOAST IN-GAME -->
+  <div id="toast-container" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 pointer-events-none w-full max-w-md px-4"></div>
+
+  <!-- ==================== 1. MAIN MENU OVERLAY ==================== -->
+  <div id="main-menu" class="fixed inset-0 z-30 flex flex-col justify-between p-4 sm:p-8 safe-hud landscape-compact-menu overflow-y-auto bg-gradient-to-t from-black/80 via-black/35 to-black/55 transition-opacity duration-700">
+    <div class="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+      <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full madura-panel text-[11px] sm:text-sm text-amber-200">
+        <span class="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-amber-400 animate-ping"></span>
+        <span>Eksplorasi Budaya 3D • <span id="device-mode-badge">Multi-Device</span></span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="btn-fullscreen" onclick="toggleFullScreen()" class="px-3 py-1.5 rounded-full madura-btn-ghost text-[11px] sm:text-sm text-amber-200 flex items-center gap-1.5 cursor-pointer" title="Layar Penuh">
+          <span>⛶</span>
+          <span class="hidden sm:inline">Layar Penuh</span>
+        </button>
+        <button id="btn-menu-audio" onclick="toggleAudioMute()" class="px-3 py-1.5 rounded-full madura-btn-ghost text-[11px] sm:text-sm text-amber-200 flex items-center gap-1.5 cursor-pointer">
+          <span id="menu-audio-icon">🔊</span>
+          <span id="menu-audio-label" class="hidden xs:inline sm:inline">Audio Aktif</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="my-auto max-w-2xl mx-auto text-center space-y-3 sm:space-y-4 py-2">
+      <div class="inline-block px-3.5 py-1 rounded-full bg-red-900/70 border border-amber-400/50 text-amber-300 text-[10px] sm:text-xs tracking-widest uppercase font-semibold">
+        Petualangan Edukasi Nusantara
+      </div>
+      <h1 class="font-heritage landscape-compact-title text-3xl sm:text-5xl md:text-6xl font-extrabold text-transparent bg-clip-text bg-gradient-to-b from-amber-100 via-amber-300 to-amber-600 drop-shadow-[0_4px_16px_rgba(0,0,0,0.9)] leading-tight">
+        JELAJAH WARISAN MADURA
+      </h1>
+      <p class="font-heritage text-sm sm:text-xl tracking-widest text-red-400 font-bold uppercase">
+        — The Lost Heritage —
+      </p>
+      <div class="h-1 sm:h-1.5 w-32 sm:w-40 mx-auto rounded-full loreng-bar opacity-90"></div>
+      <p class="landscape-hide-desc text-xs sm:text-base text-amber-100/90 max-w-xl mx-auto leading-relaxed px-2">
+        Masuki kawasan rumah adat <strong class="text-amber-300">Tanean Lanjhang</strong>, jelajahi 6 galeri warisan leluhur, pecahkan teka-teki budaya, dan jadilah <strong class="text-amber-300">Penjaga Warisan Madura</strong>.
+      </p>
+
+      <div class="pt-1 max-w-md mx-auto px-1">
+        <div class="text-[10px] sm:text-[11px] uppercase tracking-wider text-amber-300 font-bold mb-1.5">Pilih Karakter Penjelajah</div>
+        <div class="grid grid-cols-2 gap-2 sm:gap-2.5">
+          <button id="menu-char-sakera" onclick="selectCharacterGender('sakera')" class="p-2 sm:p-2.5 rounded-2xl border-2 border-amber-400 bg-red-950/75 text-left flex items-center gap-2 transition-all cursor-pointer shadow-lg">
+            <span class="text-xl sm:text-2xl">🧔🏽</span>
+            <div class="min-w-0">
+              <div class="text-xs sm:text-sm font-bold text-amber-200 truncate">Sakera (Cowo)</div>
+              <div class="text-[10px] text-amber-100/75 truncate">Pesa'an, Loreng & Odheng</div>
+            </div>
+          </button>
+          <button id="menu-char-marlena" onclick="selectCharacterGender('marlena')" class="p-2 sm:p-2.5 rounded-2xl border border-amber-500/35 bg-stone-900/75 hover:border-amber-400 text-left flex items-center gap-2 transition-all cursor-pointer">
+            <span class="text-xl sm:text-2xl">👩🏽</span>
+            <div class="min-w-0">
+              <div class="text-xs sm:text-sm font-bold text-amber-200 truncate">Marlena (Cewe)</div>
+              <div class="text-[10px] text-amber-100/75 truncate">Kebaya Rancongan & Samper</div>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <div class="pt-1.5 flex flex-col sm:flex-row items-center justify-center gap-2.5 sm:gap-4 max-w-lg mx-auto px-1">
+        <button id="btn-play" onclick="startGame()" class="w-full sm:w-auto flex-1 px-8 py-3 sm:py-3.5 rounded-2xl madura-btn text-white font-bold text-base sm:text-lg tracking-wider flex items-center justify-center gap-2.5 cursor-pointer pulse-glow">
+          <span>▶</span> PLAY
+        </button>
+        <button onclick="openModal('modal-guide')" class="w-full sm:w-auto px-6 py-3 sm:py-3.5 rounded-2xl madura-btn-ghost text-amber-200 font-semibold text-sm sm:text-base cursor-pointer">
+          📖 PANDUAN
+        </button>
+      </div>
+      <div class="flex items-center justify-center gap-2.5 sm:gap-3 max-w-lg mx-auto">
+        <button onclick="openModal('modal-about')" class="px-4 sm:px-5 py-2 rounded-xl madura-btn-ghost text-amber-200/90 text-xs sm:text-sm font-medium cursor-pointer">
+          🏛️ TENTANG GAME
+        </button>
+        <button onclick="openModal('modal-exit')" class="px-4 sm:px-5 py-2 rounded-xl madura-btn-ghost text-red-300/90 text-xs sm:text-sm font-medium cursor-pointer">
+          🚪 KELUAR
+        </button>
+      </div>
+    </div>
+
+    <div class="text-center text-[11px] sm:text-sm text-amber-200/75 pt-1">
+      <span class="italic font-serif">"Abhântal Ombâ' Asapo' Angin"</span> — Berbantal Ombak, Berselimut Angin
+    </div>
+  </div>
+
+  <!-- ==================== 2. IN-GAME HUD OVERLAY ==================== -->
+  <div id="game-hud" class="fixed inset-0 z-20 pointer-events-none hidden flex-col justify-between safe-hud">
+    <div class="flex flex-wrap items-start justify-between gap-2 pointer-events-auto">
+      <div class="madura-panel rounded-2xl p-2 sm:p-3 flex items-center gap-2.5 sm:gap-3 max-w-full sm:max-w-md">
+        <div id="hud-avatar-icon" onclick="toggleCharacterGenderQuick()" title="Klik untuk ganti karakter Sakera / Marlena" class="w-9 h-9 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-red-700 to-amber-700 border border-amber-300 flex items-center justify-center text-lg sm:text-2xl shrink-0 shadow-inner cursor-pointer hover:scale-105 transition-transform">
+          🧔🏽
+        </div>
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center justify-between gap-2">
+            <span id="hud-rank" class="text-[11px] sm:text-sm font-bold text-amber-300 truncate">Sakera • Penjelajah</span>
+            <span class="text-[10px] sm:text-xs font-bold px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-200 shrink-0">
+              ⭐ <span id="hud-score">0</span>
+            </span>
+          </div>
+          <div class="mt-1 sm:mt-1.5 w-full bg-stone-900/90 rounded-full h-1.5 sm:h-2 overflow-hidden border border-amber-500/30">
+            <div id="hud-progress-bar" class="bg-gradient-to-r from-red-600 via-amber-500 to-yellow-300 h-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+          <div class="mt-1 flex items-center justify-between gap-2 text-[10px] sm:text-[11px] text-amber-100/80">
+            <span id="hud-location" class="truncate">Halaman Tanean Lanjhang</span>
+            <span id="hud-progress-text" class="shrink-0">0/6 Artefak</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="hud-quest-box" class="hidden xl:flex madura-panel rounded-2xl px-4 py-2.5 items-center gap-3 max-w-md">
+        <span class="text-xl">📜</span>
+        <div>
+          <div class="text-[10px] uppercase tracking-wider text-amber-400 font-bold">Misi Aktif</div>
+          <div id="hud-quest-text" class="text-xs text-amber-100 font-medium">Temui Tetua Adat di tengah halaman atau jelajahi 6 Ruangan Budaya!</div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1 sm:gap-2 ml-auto sm:ml-0">
+        <button onclick="openCultureBook()" class="madura-btn-ghost px-2.5 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-amber-200 flex items-center gap-1.5 cursor-pointer" title="Buku Koleksi Budaya">
+          <span>📚</span><span class="hidden md:inline">Buku Budaya</span>
+        </button>
+        <button onclick="openInventoryDP()" class="madura-btn-ghost px-2.5 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-amber-200 flex items-center gap-1.5 cursor-pointer" title="Tas Pusaka & Optimasi DP">
+          <span>🎒</span><span class="hidden md:inline">Tas Pusaka</span>
+          <span id="hud-inv-count" class="px-1.5 py-0.2 rounded-full bg-red-700 text-[10px] text-white font-bold">0</span>
+        </button>
+        <button onclick="openMapModal()" class="madura-btn-ghost px-2.5 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-amber-200 flex items-center gap-1.5 cursor-pointer" title="Peta Kawasan">
+          <span>🗺️</span><span class="hidden lg:inline">Peta</span>
+        </button>
+        <button onclick="toggleCharacterGenderQuick()" class="madura-btn-ghost px-2.5 py-2 rounded-xl text-xs sm:text-sm text-amber-200 cursor-pointer" title="Ganti Karakter Sakera / Marlena">🎭</button>
+        <button onclick="openModal('modal-guide')" class="madura-btn-ghost px-2.5 py-2 rounded-xl text-xs sm:text-sm text-amber-200 cursor-pointer" title="Panduan & Log Algoritma">❓</button>
+        <button onclick="openModal('modal-settings')" class="madura-btn-ghost px-2.5 py-2 rounded-xl text-xs sm:text-sm text-amber-200 cursor-pointer" title="Pengaturan Audio & Karakter">⚙️</button>
+      </div>
+    </div>
+
+    <div class="mt-auto mb-28 sm:mb-14 flex flex-col items-center justify-center pointer-events-none">
+      <div id="interaction-prompt" class="hidden pointer-events-auto transition-all duration-200">
+        <button onclick="triggerInteraction()" class="madura-btn px-4 py-2.5 sm:px-5 sm:py-3 rounded-2xl text-white font-bold text-xs sm:text-base flex items-center gap-2.5 shadow-2xl cursor-pointer pulse-glow max-w-[86vw]">
+          <span class="px-2 py-0.5 rounded-lg bg-amber-300 text-stone-950 font-extrabold text-xs shrink-0">E</span>
+          <span id="interaction-label" class="truncate">Periksa Objek Budaya</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="w-full flex items-end justify-between px-1 sm:px-2 pb-1">
+      <div id="touch-controls-left" class="pointer-events-auto hidden flex-col items-center gap-1.5">
+        <div id="joy-move" class="joystick-zone">
+          <div id="joy-move-knob" class="joystick-knob"></div>
+        </div>
+        <span class="text-[10px] text-amber-200/85 bg-black/60 px-2.5 py-0.5 rounded-full border border-amber-500/30">Gerak</span>
+      </div>
+
+      <div id="controls-hint-bar" class="hidden lg:flex mx-auto madura-panel px-4 py-1.5 rounded-full text-xs text-amber-200/85 items-center gap-4">
+        <span><strong class="text-amber-400">WASD / Panah</strong> Bergerak</span>
+        <span>•</span>
+        <span><strong class="text-amber-400">Shift</strong> Berlari</span>
+        <span>•</span>
+        <span><strong class="text-amber-400">Geser / Scroll</strong> Kamera & Zoom</span>
+        <span>•</span>
+        <span><strong class="text-amber-400">E</strong> Interaksi</span>
+      </div>
+
+      <div id="touch-controls-right" class="pointer-events-auto hidden flex-col items-center gap-2.5 sm:gap-3 mb-1">
+        <button id="btn-touch-interact" onclick="triggerInteraction()" class="w-12 h-12 sm:w-14 sm:h-14 rounded-full madura-btn text-white font-extrabold text-sm sm:text-base flex items-center justify-center shadow-lg active:scale-95">E</button>
+        <button id="btn-touch-run" ontouchstart="setTouchRun(true)" ontouchend="setTouchRun(false)" ontouchcancel="setTouchRun(false)" onmousedown="setTouchRun(true)" onmouseup="setTouchRun(false)" class="w-12 h-12 sm:w-14 sm:h-14 rounded-full madura-btn-gold text-white font-bold text-[11px] sm:text-xs flex items-center justify-center shadow-lg active:scale-95">LARI</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 3. DYNAMIC INTERACTION & CHALLENGE MODAL ==================== -->
+  <div id="modal-interaction" class="fixed inset-0 z-40 hidden items-center justify-center p-3 sm:p-6 bg-black/75 backdrop-blur-sm">
+    <div class="madura-panel w-full max-w-3xl max-h-[90vh] rounded-3xl overflow-hidden flex flex-col">
+      <div class="px-5 py-4 bg-gradient-to-r from-red-950 via-stone-900 to-amber-950 border-b border-amber-500/30 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <span id="inter-icon" class="text-2xl sm:text-3xl shrink-0">🏛️</span>
+          <div class="min-w-0">
+            <div id="inter-category" class="text-[11px] uppercase tracking-wider text-amber-400 font-bold">Kategori Budaya</div>
+            <h2 id="inter-title" class="font-heritage text-lg sm:text-2xl font-bold text-amber-100 truncate">Judul Interaksi</h2>
+          </div>
+        </div>
+        <button onclick="closeInteractionModal()" class="w-9 h-9 rounded-full bg-stone-800 hover:bg-red-800 text-amber-200 flex items-center justify-center font-bold cursor-pointer shrink-0">✕</button>
+      </div>
+
+      <div id="inter-body" class="p-5 sm:p-6 overflow-y-auto space-y-4 text-sm sm:text-base text-amber-100/90 leading-relaxed"></div>
+
+      <div id="inter-footer" class="px-5 py-3.5 bg-stone-950/80 border-t border-amber-500/20 flex flex-wrap items-center justify-between gap-2">
+        <span id="inter-algo-badge" class="text-[11px] px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 font-mono">
+          Mekanika: DEF + IF-ELSE
+        </span>
+        <button onclick="closeInteractionModal()" class="px-5 py-2 rounded-xl madura-btn-ghost text-amber-200 text-sm font-semibold cursor-pointer">
+          Tutup & Lanjut Jelajah
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 4. BUKU KOLEKSI BUDAYA MADURA ==================== -->
+  <div id="modal-book" class="fixed inset-0 z-40 hidden items-center justify-center p-3 sm:p-6 bg-black/75 backdrop-blur-sm">
+    <div class="madura-panel w-full max-w-4xl max-h-[90vh] rounded-3xl overflow-hidden flex flex-col">
+      <div class="px-5 py-4 bg-gradient-to-r from-amber-950 to-stone-900 border-b border-amber-500/30 flex items-center justify-between">
+        <div>
+          <div class="text-[11px] uppercase tracking-wider text-amber-400 font-bold">Ensiklopedia & Audit Koleksi (FOR Loop)</div>
+          <h2 class="font-heritage text-xl sm:text-2xl font-bold text-amber-100">📚 Buku Koleksi Warisan Madura</h2>
+        </div>
+        <button onclick="closeModal('modal-book')" class="w-9 h-9 rounded-full bg-stone-800 hover:bg-red-800 text-amber-200 flex items-center justify-center font-bold cursor-pointer">✕</button>
+      </div>
+      <div id="book-content" class="p-5 sm:p-6 overflow-y-auto space-y-5"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 5. TAS PUSAKA & OPTIMASI DYNAMIC PROGRAMMING ==================== -->
+  <div id="modal-inventory" class="fixed inset-0 z-40 hidden items-center justify-center p-3 sm:p-6 bg-black/75 backdrop-blur-sm">
+    <div class="madura-panel w-full max-w-4xl max-h-[90vh] rounded-3xl overflow-hidden flex flex-col">
+      <div class="px-5 py-4 bg-gradient-to-r from-red-950 to-stone-900 border-b border-amber-500/30 flex items-center justify-between">
+        <div>
+          <div class="text-[11px] uppercase tracking-wider text-amber-400 font-bold">Sistem Penyimpanan & Knapsack Dynamic Programming</div>
+          <h2 class="font-heritage text-xl sm:text-2xl font-bold text-amber-100">🎒 Tas Pusaka Penjelajah</h2>
+        </div>
+        <button onclick="closeModal('modal-inventory')" class="w-9 h-9 rounded-full bg-stone-800 hover:bg-red-800 text-amber-200 flex items-center justify-center font-bold cursor-pointer">✕</button>
+      </div>
+      <div id="inventory-content" class="p-5 sm:p-6 overflow-y-auto space-y-5"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 6. PETA KAWASAN TANEAN LANJHANG ==================== -->
+  <div id="modal-map" class="fixed inset-0 z-40 hidden items-center justify-center p-3 sm:p-6 bg-black/75 backdrop-blur-sm">
+    <div class="madura-panel w-full max-w-3xl max-h-[90vh] rounded-3xl overflow-hidden flex flex-col">
+      <div class="px-5 py-4 bg-stone-900 border-b border-amber-500/30 flex items-center justify-between">
+        <div>
+          <div class="text-[11px] uppercase tracking-wider text-amber-400 font-bold">Navigasi Cepat Kawasan</div>
+          <h2 class="font-heritage text-xl sm:text-2xl font-bold text-amber-100">🗺️ Peta Tanean Lanjhang & 6 Galeri</h2>
+        </div>
+        <button onclick="closeModal('modal-map')" class="w-9 h-9 rounded-full bg-stone-800 hover:bg-red-800 text-amber-200 flex items-center justify-center font-bold cursor-pointer">✕</button>
+      </div>
+      <div id="map-content" class="p-5 sm:p-6 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 7. PANDUAN & INTEGRASI ALGORITMA ==================== -->
+  <div id="modal-guide" class="fixed inset-0 z-40 hidden items-center justify-center p-3 sm:p-6 bg-black/75 backdrop-blur-sm">
+    <div class="madura-panel w-full max-w-3xl max-h-[90vh] rounded-3xl overflow-hidden flex flex-col">
+      <div class="px-5 py-4 bg-stone-900 border-b border-amber-500/30 flex items-center justify-between">
+        <h2 class="font-heritage text-xl sm:text-2xl font-bold text-amber-100">📖 Panduan Eksplorasi & Sistem Permainan</h2>
+        <button onclick="closeModal('modal-guide')" class="w-9 h-9 rounded-full bg-stone-800 hover:bg-red-800 text-amber-200 flex items-center justify-center font-bold cursor-pointer">✕</button>
+      </div>
+      <div class="p-5 sm:p-6 overflow-y-auto space-y-4 text-sm text-amber-100/90">
+        <div class="p-4 rounded-2xl bg-stone-900/80 border border-amber-500/25 space-y-2">
+          <h3 class="font-bold text-amber-300 text-base">🎮 Cara Bermain & Kontrol Multi-Device</h3>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><strong>Laptop / PC:</strong> Gunakan <kbd class="px-1.5 py-0.5 bg-stone-800 rounded border border-amber-500/40">W A S D</kbd> atau <kbd class="px-1.5 py-0.5 bg-stone-800 rounded border border-amber-500/40">Panah</kbd> untuk bergerak, tahan <kbd class="px-1.5 py-0.5 bg-stone-800 rounded border border-amber-500/40">Shift</kbd> berlari, seret mouse memutar kamera, gulir roda mouse untuk zoom, dan tekan <kbd class="px-1.5 py-0.5 bg-stone-800 rounded border border-amber-500/40">E</kbd> berinteraksi.</li>
+            <li><strong>Tablet & HP (Layar Sentuh):</strong> Gunakan <strong>Analog Kiri</strong> untuk berjalan, tekan tombol <strong>LARI</strong> & <strong>E</strong> di kanan, <strong>geser 1 jari</strong> pada layar untuk memutar kamera, dan <strong>cubit 2 jari (Pinch)</strong> untuk memperbesar/memperkecil kamera.</li>
+          </ul>
+        </div>
+        <div class="p-4 rounded-2xl bg-stone-900/80 border border-amber-500/25 space-y-2">
+          <h3 class="font-bold text-amber-300 text-base">🏛️ Alur Petualangan 6 Ruangan</h3>
+          <p>Jelajahi ke-6 paviliun budaya di sekitar halaman <strong>Tanean Lanjhang</strong>, selesaikan tantangan di tiap ruangan untuk mengumpulkan <strong>6 Artefak Pusaka</strong>, lalu aktifkan <strong>Altar Warisan Madura</strong> di tengah halaman untuk menghadapi misi puncak <em>The Lost Heritage: Penjaga Warisan Madura</em>!</p>
+        </div>
+        <div class="p-4 rounded-2xl bg-amber-950/40 border border-amber-500/30 space-y-2">
+          <h3 class="font-bold text-amber-300 text-base">⚙️ Logika Pemrograman Terintegrasi Langsung</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+            <div class="p-2.5 rounded-xl bg-black/40"><strong>IF-ELSE:</strong> Evaluasi jawaban teka-teki & pemberian petunjuk adaptif.</div>
+            <div class="p-2.5 rounded-xl bg-black/40"><strong>FOR Loop:</strong> Audit koleksi artefak & perhitungan progres eksplorasi ruangan.</div>
+            <div class="p-2.5 rounded-xl bg-black/40"><strong>DEF (Functions):</strong> Modularisasi interaksi NPC, klaim artefak, & buka gerbang akhir.</div>
+            <div class="p-2.5 rounded-xl bg-black/40"><strong>GREEDY:</strong> Optimasi pemilihan kuliner & misi berbatas waktu (rasio poin/waktu).</div>
+            <div class="p-2.5 rounded-xl bg-black/40"><strong>RECURSIVE:</strong> Penguraian petunjuk arsitektur & prasasti berlapis hingga akar rahasia.</div>
+            <div class="p-2.5 rounded-xl bg-black/40"><strong>DYNAMIC PROGRAMMING:</strong> 0/1 Knapsack pada Tas Pusaka untuk memaksimalkan nilai warisan.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 8. TENTANG GAME ==================== -->
+  <div id="modal-about" class="fixed inset-0 z-40 hidden items-center justify-center p-3 sm:p-6 bg-black/75 backdrop-blur-sm">
+    <div class="madura-panel w-full max-w-2xl rounded-3xl overflow-hidden flex flex-col">
+      <div class="px-5 py-4 bg-stone-900 border-b border-amber-500/30 flex items-center justify-between">
+        <h2 class="font-heritage text-xl font-bold text-amber-100">🏛️ Tentang Game</h2>
+        <button onclick="closeModal('modal-about')" class="w-9 h-9 rounded-full bg-stone-800 hover:bg-red-800 text-amber-200 flex items-center justify-center font-bold cursor-pointer">✕</button>
+      </div>
+      <div class="p-6 space-y-4 text-sm text-amber-100/90 leading-relaxed">
+        <p><strong class="text-amber-300 text-base">Jelajah Warisan Madura: The Lost Heritage</strong> adalah game petualangan edukasi 3D interaktif yang dirancang untuk memperkenalkan kekayaan budaya, arsitektur, sejarah, seni, kuliner, dan falsafah hidup masyarakat Pulau Madura.</p>
+        <p>Berlatar di kawasan pemukiman tradisional <strong>Tanean Lanjhang</strong>, pemain diajak merasakan langsung atmosfer pedesaan Madura sambil mengasah kemampuan berpikir komputasional melalui mekanisme permainan yang menyatu secara alami.</p>
+        <div class="p-3.5 rounded-xl bg-red-950/50 border border-amber-400/30 text-xs text-amber-200">
+          <strong>Nilai Luhur Madura:</strong> <em>"Bhuppa' Bhâbhu' Ghuru Rato"</em> — Penghormatan utama kepada Ayah, Ibu, Guru, dan Pemimpin.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 9. PENGATURAN AUDIO & KONTROL ==================== -->
+  <div id="modal-settings" class="fixed inset-0 z-40 hidden items-center justify-center p-3 sm:p-6 bg-black/75 backdrop-blur-sm">
+    <div class="madura-panel w-full max-w-md rounded-3xl overflow-hidden flex flex-col">
+      <div class="px-5 py-4 bg-stone-900 border-b border-amber-500/30 flex items-center justify-between">
+        <h2 class="font-heritage text-xl font-bold text-amber-100">⚙️ Pengaturan</h2>
+        <button onclick="closeModal('modal-settings')" class="w-9 h-9 rounded-full bg-stone-800 hover:bg-red-800 text-amber-200 flex items-center justify-center font-bold cursor-pointer">✕</button>
+      </div>
+      <div class="p-5 space-y-5 text-sm">
+        <div>
+          <div class="flex justify-between mb-1.5">
+            <span class="text-amber-200 font-semibold">🎵 Volume Musik Tradisional</span>
+            <span id="label-bgm-vol" class="text-amber-400 font-bold">60%</span>
+          </div>
+          <input id="slider-bgm" type="range" min="0" max="100" value="60" oninput="updateAudioVolumes()" class="w-full accent-amber-500 cursor-pointer">
+        </div>
+        <div>
+          <div class="flex justify-between mb-1.5">
+            <span class="text-amber-200 font-semibold">🔔 Volume Efek Suara & Alam</span>
+            <span id="label-sfx-vol" class="text-amber-400 font-bold">75%</span>
+          </div>
+          <input id="slider-sfx" type="range" min="0" max="100" value="75" oninput="updateAudioVolumes()" class="w-full accent-amber-500 cursor-pointer">
+        </div>
+        <div class="pt-2 border-t border-amber-500/20 space-y-2">
+          <div class="text-amber-200 font-semibold">🎭 Karakter & Busana Adat</div>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="set-char-sakera" onclick="selectCharacterGender('sakera')" class="p-2.5 rounded-xl border border-amber-400 bg-red-950/60 text-xs font-bold text-amber-200 cursor-pointer">
+              🧔🏽 Sakera (Pesa'an)
+            </button>
+            <button id="set-char-marlena" onclick="selectCharacterGender('marlena')" class="p-2.5 rounded-xl border border-amber-500/30 bg-stone-900 text-xs font-bold text-amber-200 cursor-pointer">
+              👩🏽 Marlena (Kebaya)
+            </button>
+          </div>
+        </div>
+        <div class="flex items-center justify-between pt-2 border-t border-amber-500/20">
+          <span class="text-amber-200">🕹️ Mode Kontrol Layar Sentuh</span>
+          <button id="btn-toggle-touch" onclick="toggleVirtualJoysticks()" class="px-3.5 py-1.5 rounded-xl madura-btn-ghost text-xs font-bold text-amber-300 cursor-pointer">
+            Otomatis
+          </button>
+        </div>
+        <div class="flex items-center justify-between pt-2 border-t border-amber-500/20">
+          <span class="text-amber-200">🖥️ Tampilan Layar Penuh</span>
+          <button onclick="toggleFullScreen()" class="px-3.5 py-1.5 rounded-xl madura-btn-ghost text-xs font-bold text-amber-300 cursor-pointer">
+            Aktifkan / Keluar
+          </button>
+        </div>
+        <div class="pt-2 flex flex-col gap-2">
+          <button onclick="returnToMainMenu()" class="w-full py-2.5 rounded-xl madura-btn-ghost text-red-300 font-semibold cursor-pointer">
+            🏠 Kembali ke Menu Utama
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 10. KONFIRMASI KELUAR ==================== -->
+  <div id="modal-exit" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div class="madura-panel w-full max-w-md rounded-3xl p-6 text-center space-y-4">
+      <div class="text-4xl">🙏</div>
+      <h2 class="font-heritage text-2xl font-bold text-amber-200">Mator Sakalangkong!</h2>
+      <p class="text-sm text-amber-100/85">Terima kasih telah berkunjung ke kawasan budaya <strong>Jelajah Warisan Madura</strong>. Apakah Anda ingin menutup sesi permainan atau kembali menjelajah?</p>
+      <div class="flex gap-3 justify-center pt-2">
+        <button onclick="closeModal('modal-exit')" class="px-5 py-2.5 rounded-xl madura-btn text-white font-bold text-sm cursor-pointer">
+          Lanjut Bermain
+        </button>
+        <button onclick="confirmFarewell()" class="px-5 py-2.5 rounded-xl madura-btn-ghost text-amber-200 text-sm font-semibold cursor-pointer">
+          Akhiri Sesi
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCRIPT TERPISAH (Urutan pemanggilan wajib seperti ini) -->
+  <script src="js/data.js"></script>
+  <script src="js/algorithms.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/world3d.js"></script>
+  <script src="js/gameplay.js"></script>
+</body>
+</html>
